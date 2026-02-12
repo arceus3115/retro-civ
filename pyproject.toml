@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retro-civ"
+version = "0.1.0"
+description = "Hybrid ECS skeleton for an 8-bit style civ game."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+retro-civ = "retro_civ.game:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
