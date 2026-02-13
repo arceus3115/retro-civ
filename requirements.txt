@@ -1,3 +1,5 @@
 pytest
 pre-commit
 ruff
+fastapi
+uvicorn

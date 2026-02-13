@@ -1,59 +1,92 @@
 # retro-civ
 
-Hybrid ECS civilization skeleton for a simple 8-bit style strategy prototype.
+Hybrid ECS civilization prototype with a Python game engine and a separate web UI.
 
-## What is included
+## Architecture
 
-- Minimal ECS core with entity/component stores
-- Systems for movement, combat cleanup, economy, and production
-- Factories for basic entities (`warrior`, `city`)
-- Turn loop runner
-- Test suite with baseline behavior coverage
-- Pre-commit hooks for lint and basic hygiene checks
+The project is now split into two layers:
 
-## Quick start
+- **Engine / backend (`src/retro_civ`)**
+  - Pure game logic, ECS state, systems, factories, and rules
+  - Adapter layer in `src/retro_civ/service.py` for serializing state and applying commands
+  - HTTP + WebSocket API in `src/retro_civ/api.py`
+- **Frontend (`frontend/`)**
+  - React app for UI and controls
+  - Phaser.js rendering on HTML Canvas
+  - Communicates with backend via REST and WebSockets
 
-### 1) Create and activate a virtual environment
+## Backend setup
+
+### 1) Create and activate virtual environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2) Install dependencies
+### 2) Install backend dependencies
 
 ```bash
 pip install -r requirements.txt
 pip install -e .
 ```
 
-### 3) Install git hooks
+### 3) Run backend API
 
 ```bash
-pre-commit install
-```
-
-This installs a pre-commit hook that runs checks before every commit.
-
-## Run the game demo
-
-```bash
-python play.py
+retro-civ-api
 ```
 
 or
 
 ```bash
-python -m retro_civ
+python -m uvicorn retro_civ.api:app --host 127.0.0.1 --port 8000
 ```
 
-or after editable install:
+## Frontend setup
+
+In a second terminal:
 
 ```bash
-retro-civ
+cd frontend
+npm install
+npm run dev
 ```
 
-## Run tests
+Vite runs on `http://127.0.0.1:5173` and proxies `/api` to backend port `8000`.
+
+## API endpoints
+
+- `GET /api/v1/health`
+- `POST /api/v1/sessions` - creates a new game session
+- `GET /api/v1/sessions/{session_id}` - retrieves current session state
+- `POST /api/v1/sessions/{session_id}/turn` - applies player commands and advances one turn
+- `WS /api/v1/sessions/{session_id}/ws` - streams live state updates
+
+### Example turn payload
+
+```json
+{
+  "commands": [
+    {
+      "type": "move",
+      "entity_id": 27,
+      "dx": 1,
+      "dy": 0
+    }
+  ]
+}
+```
+
+## CLI mode
+
+The original CLI loop remains available:
+
+```bash
+python play.py
+```
+
+## Tests
 
 Run all tests:
 
@@ -61,14 +94,8 @@ Run all tests:
 pytest
 ```
 
-Run one file:
+Run service tests only:
 
 ```bash
-pytest tests/test_game.py
-```
-
-Run one test by line number:
-
-```bash
-pytest tests/test_game.py:12
+pytest tests/test_service.py
 ```

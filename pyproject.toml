@@ -7,10 +7,11 @@ name = "retro-civ"
 version = "0.1.0"
 description = "Hybrid ECS skeleton for an 8-bit style civ game."
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["fastapi", "uvicorn"]
 
 [project.scripts]
 retro-civ = "retro_civ.game:main"
+retro-civ-api = "retro_civ.api:run"
 
 [tool.setuptools.packages.find]
 where = ["src"]
